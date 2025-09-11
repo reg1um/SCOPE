@@ -26,5 +26,7 @@ jobs:
           username: ${{ secrets.VM_USERNAME }}
           password: ${{ secrets.VM_SSH_KEY }}
           script: |
+            cd ~/ah/
+            ls
             make pull
             make run-pulled
