@@ -24,6 +24,7 @@ jobs:
         with:
           host: ${{ secrets.VM_HOST }}
           username: ${{ secrets.VM_USERNAME }}
+          password: ${{ secrets.VM_SSH_KEY }}
           script: |
             cd ~/ah/step1/
             make pull
