@@ -4,29 +4,51 @@
 IMAGE_NAME = fastapi-mlops
 CONTAINER_NAME = fastapi-container
 PORT = 8000
-DOCKERFILE_PATH = step1/Dockerfile
+DOCKERFILE_PATH = Dockerfile
+
+# Docker Hub variables (customize these as needed)
+DOCKER_HUB_IMAGE = $(IMAGE_NAME):latest
+DOCKER_HUB_USER = reg1um
 
 # Default target
 .PHONY: help
 help:
 	@echo "Available commands:"
-	@echo "  build     - Build the Docker image"
-	@echo "  run       - Build and run the container"
-	@echo "  start     - Start existing container"
-	@echo "  stop      - Stop the container"
-	@echo "  restart   - Restart the container"
-	@echo "  logs      - Show container logs"
-	@echo "  shell     - Open shell in running container"
-	@echo "  clean     - Stop and remove container"
-	@echo "  rebuild   - Clean, build and run"
-	@echo "  status    - Show container status"
-	@echo "  test      - Test the API endpoints"
+	@echo "  build           - Build the Docker image"
+	@echo "  run             - Build and run the container"
+	@echo "  pull            - Pull the Docker image from Docker Hub"
+	@echo "  run-pulled      - Run the container using the image pulled from Docker Hub"
+	@echo "  start           - Start existing container"
+	@echo "  stop            - Stop the container"
+	@echo "  restart         - Restart the container"
+	@echo "  logs            - Show container logs"
+	@echo "  shell           - Open shell in running container"
+	@echo "  clean           - Stop and remove container"
+	@echo "  rebuild         - Clean, build and run"
+	@echo "  status          - Show container status"
+	@echo "  test            - Test the API endpoints"
 
 # Build the Docker image
 .PHONY: build
 build:
 	@echo "Building Docker image..."
-	cd .. && docker build -f $(DOCKERFILE_PATH) -t $(IMAGE_NAME) .
+	docker build -f $(DOCKERFILE_PATH) -t $(IMAGE_NAME) .
+
+# Pull the Docker image from Docker Hub
+.PHONY: pull
+pull:
+	@echo "Pulling Docker image from Docker Hub..."
+	docker pull $(DOCKER_HUB_USER)/$(DOCKER_HUB_IMAGE)
+	@echo "Tagging pulled image as $(IMAGE_NAME)"
+	docker tag $(DOCKER_HUB_USER)/$(DOCKER_HUB_IMAGE) $(IMAGE_NAME)
+
+# Run container using pulled image from Docker Hub
+.PHONY: run-pulled
+run-pulled: pull
+	@echo "Running container from Docker Hub image..."
+	@docker rm -f $(CONTAINER_NAME) 2>/dev/null || true
+	docker run -d -p $(PORT):80 --name $(CONTAINER_NAME) $(IMAGE_NAME)
+	@echo "Container $(CONTAINER_NAME) is running on port $(PORT)"
 
 # Build and run the container
 .PHONY: run
